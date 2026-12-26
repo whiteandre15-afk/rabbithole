@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rabbithole">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -17,16 +17,17 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main id="feed" aria-label="Feed"></main>
+<main id="feed" aria-label="Feed"><div id="player" hidden><div id="yt"></div></div></main>
 <section id="saved" class="page" hidden></section>
 <section id="you" class="page" hidden></section>
 <nav>
-  <button data-tab="feed" aria-current="page">Feed</button>
-  <button data-tab="saved">Saved</button>
-  <button data-tab="you">You</button>
+  <button data-tab="feed" aria-label="Feed" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.500" width="14" height="17" rx="3"/><path d="m10.300 9 4.700 3-4.700 3Z"/></svg></button>
+  <button data-tab="saved" aria-label="Saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 3.500h11v17L12 16.300 6.500 20.500Z"/></svg></button>
+  <button data-tab="you" aria-label="You"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.200"/><path d="M4 20.500c.7-4 3.700-6 8-6s7.300 2 8 6"/></svg></button>
 </nav>
 <dialog id="sheet" tabindex="-1"></dialog>
 <script src="lessons.js"></script>
+<script src="videos.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

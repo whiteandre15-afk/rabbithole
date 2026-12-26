@@ -88,6 +88,13 @@ function nextItem() {
   sinceQuiz++;
   const due = dueCards();
   if (due.length && sinceQuiz > 3) { sinceQuiz = 0; queued.add('q' + due[0].id); return { kind: 'quiz', t: due[0].t, lesson: due[0] }; }
+  const clips = VIDEOS.filter(v => isOn(v[1]) && !state.seen.includes('v:' + v[0]) && !queued.has('v:' + v[0]));
+  const clip = () => {
+    const t = pickTopic([...new Set(clips.map(v => v[1]))]);
+    const [id, , title, by, thumb] = shuffle(clips.filter(v => v[1] === t))[0];
+    queued.add('v:' + id);
+    return { kind: 'video', t, id, title, by, thumb };
+  };
   const unseen = LESSONS.filter(l => isOn(l.t) && !state.cards[l.id] && !queued.has(l.id));
   const lesson = () => {
     const t = pickTopic([...new Set(unseen.map(l => l.t))]);
@@ -95,11 +102,14 @@ function nextItem() {
     queued.add(l.id);
     return { kind: 'lesson', t, lesson: l };
   };
-  if (unseen.length && (slot % 5 === 0 || slot % 5 === 2)) return lesson(); // 2 lessons in every 5 posts
+  // Every 5 posts: video, lesson, video, video, Wikipedia.
+  if (unseen.length && slot % 5 === 1) return lesson();
+  if (clips.length && slot % 5 !== 4) return clip();
   while (pool.length) {
     const a = pool.shift();
     if (isOn(a.t) && !queued.has('a' + a.title)) { queued.add('a' + a.title); return a; }
   }
+  if (clips.length) return clip();
   if (unseen.length) return lesson();
   made--; sinceQuiz--;
   return null;
@@ -107,45 +117,55 @@ function nextItem() {
 
 // ---------- Drawing posts
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.100-8.500 11.200-8.500 11.200Z"/></svg>';
-const MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500h12v17l-6-4.500-6 4.500Z"/></svg>';
-const keyOf = it => it.kind === 'article' ? 'a:' + it.title : 'l:' + it.lesson.id;
+const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const HEART = icon('<path d="M12 20.3S3.200 15.300 3.200 9.100A4.700 4.700 0 0 1 12 6.700a4.700 4.700 0 0 1 8.800 2.400c0 6.200-8.800 11.200-8.800 11.200Z"/>');
+const MARK = icon('<path d="M6.500 3.500h11v17L12 16.300 6.500 20.500Z"/>');
+const SOUND = icon('<path class="body" d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4Z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="m16 9.700 4.600 4.600m0-4.600L16 14.300"/>');
+const keyOf = it => it.kind === 'article' ? 'a:' + it.title : it.kind === 'video' ? 'v:' + it.id : 'l:' + it.lesson.id;
+const plain = title => title.replace(/ \([^)]*\)$/, '');
+const thumbOf = it => `https://i.ytimg.com/vi/${it.id}/${it.thumb || 'oar2'}.jpg`;
 
 function render(it) {
   const p = el('article', 'post ' + it.kind);
   p.item = it;
-  const topic = TOPICS[it.t];
-  p.style.setProperty('--bg', topic ? topic.bg : '#000');
-  p.style.setProperty('--ink', topic ? topic.ink : '#fff');
-  ({ lesson: drawLesson, article: drawArticle, quiz: drawQuiz, recap: drawRecap })[it.kind](p, it);
-  if (it.kind === 'lesson' || it.kind === 'article') p.append(actionBar(it));
+  if (TOPICS[it.t]) p.style.setProperty('--color', TOPICS[it.t].color);
+  ({ lesson: drawLesson, article: drawArticle, video: drawVideo, quiz: drawQuiz, recap: drawRecap })[it.kind](p, it);
+  if (it.kind !== 'quiz' && it.kind !== 'recap') p.append(actionBar(it));
   return p;
 }
+function backdrop(p, src, cls = '') {
+  const img = el('img', 'back ' + cls); img.alt = ''; img.src = src; img.onerror = () => img.remove();
+  p.append(img); return img;
+}
 function actionBar(it) {
-  const bar = el('div', 'bar'), key = keyOf(it);
-  bar.append(el('b', '', TOPICS[it.t].name));
+  const bar = el('div', 'bar'), key = keyOf(it), who = el('p', 'who');
+  who.append(el('b', '', TOPICS[it.t].name));
+  if (it.by) who.append(el('span', '', it.by));
+  bar.append(who);
   const toggle = (svg, label, on, act) => {
     const b = el('button', 'icon'); b.innerHTML = svg; b.setAttribute('aria-label', label); b.setAttribute('aria-pressed', on);
     b.onclick = () => { const now = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', now); act(now); save(); };
-    bar.append(b);
+    bar.append(b); return b;
   };
+  if (it.kind === 'video') toggle(SOUND, 'Sound', soundOn, setSound).classList.add('sound');
   toggle(HEART, 'Like', state.likes.some(x => x.key === key), on => {
     nudge(it.t, on ? 0.4 : -0.4);
     state.likes = state.likes.filter(x => x.key !== key);
     // Only articles steer the Wikipedia search, so only they need a title.
     if (on) state.likes.push(it.kind === 'article' ? { key, t: it.t, title: it.title } : { key });
-  });
+  }).classList.add('like');
   toggle(MARK, 'Save', state.saved.some(x => x.key === key), on => {
     state.saved = state.saved.filter(x => x.key !== key);
-    if (on) state.saved.unshift(it.kind === 'article' ? { key, ...it } : { key, kind: 'lesson', t: it.t, id: it.lesson.id });
+    if (on) state.saved.unshift(it.kind === 'lesson' ? { key, kind: 'lesson', t: it.t, id: it.lesson.id } : { key, ...it });
   });
   return bar;
 }
 function drawLesson(p, { lesson }) {
+  backdrop(p, PHOTOS[lesson.id]);
   const ticks = el('div', 'ticks'), slides = el('div', 'slides');
   lesson.s.forEach((s, i) => {
     ticks.append(el('i', i ? '' : 'on'));
-    const d = el('div', 'slide');
+    const d = el('div', i ? 'slide' : 'slide first');
     if (s.blind) {
       const b = el('div', 'blind'); b.append(el('span', '', '+'), el('i'));
       d.append(el('p', 'say', 'Close your left eye and stare at the cross. Bring the phone slowly toward your face.'), b, el('p', 'say', 'Around 8 inches away, the dot disappears.'));
@@ -156,6 +176,7 @@ function drawLesson(p, { lesson }) {
   slides.onscroll = () => {
     const at = Math.round(slides.scrollLeft / slides.clientWidth);
     [...ticks.children].forEach((t, i) => t.classList.toggle('on', i <= at));
+    p.classList.toggle('deep', at > 0);
     if (at) p.opened = true;
   };
   slides.onclick = e => { // tap right side for next, left edge for back
@@ -165,16 +186,101 @@ function drawLesson(p, { lesson }) {
   p.append(ticks, slides);
 }
 function drawArticle(p, it) {
-  const img = el('img', 'photo'); img.alt = ''; img.src = it.img.source;
-  const shape = it.img.width / it.img.height;
-  if (/\.svg/i.test(it.img.source) || shape > 2.2 || shape < 0.5) img.classList.add('fit');
-  img.onerror = () => img.remove();
+  const src = it.img.source, shape = it.img.width / it.img.height, diagram = /\.svg/i.test(src);
+  if (shape < 0.95 && !diagram) backdrop(p, src, 'clear'); // tall photo: fill the screen
+  else { // wide photo: show all of it over a blurred copy
+    if (!diagram) backdrop(p, src, 'blur');
+    const img = el('img', diagram ? 'photo diagram' : 'photo'); img.alt = ''; img.src = src; img.onerror = () => img.remove();
+    p.append(img);
+  }
   const about = el('div', 'about'), more = el('button', 'link', 'Read more');
   more.onclick = () => openReader(it);
-  about.append(el('h2', '', it.title.replace(/ \([^)]*\)$/, '')), el('p', '', teaser(it.text)), more);
-  p.append(img, about);
+  about.append(el('h2', '', plain(it.title)), el('p', '', teaser(it.text)), more);
+  p.append(about);
 }
+function drawVideo(p, it) {
+  backdrop(p, thumbOf(it), 'blur');
+  const stage = el('div', 'stage'), poster = el('img'); poster.alt = it.title; poster.src = thumbOf(it);
+  poster.onerror = () => poster.remove();
+  stage.append(poster); p.append(stage, el('h2', 'title', it.title));
+}
+
+// ---------- Video player
+// One YouTube player for the whole feed. It moves to whichever video is on screen,
+// because iPhone only lets a player keep its sound on if you turned it on in that same player.
+const frame = $('#player');
+let player = null, playerReady = false, soundOn = false, playing = null, reveal = 0;
+function loadPlayer() {
+  if (window.YT || !navigator.onLine) return;
+  const s = el('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => s.remove(); document.head.append(s);
+}
+window.onYouTubeIframeAPIReady = makePlayer;
+function makePlayer() {
+  frame.replaceChildren(Object.assign(el('div'), { id: 'yt' }));
+  player = new YT.Player('yt', {
+    ...(playing && { videoId: playing.item.id }),
+    host: 'https://www.youtube-nocookie.com', width: '100%', height: '100%',
+    playerVars: { autoplay: 1, mute: 1, playsinline: 1, controls: 0, rel: 0, iv_load_policy: 3, fs: 0, origin: location.origin },
+    events: {
+      onReady: () => {
+        playerReady = true;
+        if (playing && player.getVideoData?.().video_id === playing.item.id) { place(); frame.hidden = false; player.playVideo(); }
+        else if (current) cue(current);
+      },
+      onStateChange: e => {
+        if (e.data === YT.PlayerState.PLAYING && playing) frame.classList.add('live');
+        if (e.data === YT.PlayerState.ENDED) { player.seekTo(0); player.playVideo(); } // loop, so no suggestions appear
+      },
+      onError: e => {
+        // 100, 101 and 150 mean gone or blocked. Anything else is a glitch that watchStart retries.
+        if (!playing || ![100, 101, 150].includes(e.data)) return;
+        frame.hidden = true; state.seen.push('v:' + playing.item.id); save();
+        $('.stage', playing).replaceChildren(el('p', 'gone', 'This video isn’t available anymore. Swipe for the next one.'));
+      },
+    },
+  });
+}
+function cue(p) {
+  clearTimeout(reveal); frame.classList.remove('live');
+  if (p.item.kind !== 'video') { playing = null; frame.hidden = true; if (playerReady) player.stopVideo(); return; }
+  playing = p; loadPlayer();
+  if (!playerReady) { place(); frame.hidden = false; if (player) watchStart(p, 1); return; }
+  place(); frame.hidden = false;
+  player.loadVideoById(p.item.id);
+  watchStart(p, 0);
+}
+// Safari sometimes ignores the first autoplay, and sometimes YouTube's player hangs while loading.
+function watchStart(p, tries) {
+  const started = () => player.getPlayerState?.() === YT.PlayerState.PLAYING || player.getCurrentTime?.() > 0;
+  reveal = setTimeout(() => {
+    if (started()) return;
+    if (!soundOn) player.mute?.();
+    player.playVideo?.();
+    reveal = setTimeout(() => {
+      if (started()) return;
+      if (tries) return frame.classList.add('live'); // still blocked: show YouTube's own play button
+      playerReady = false; soundOn = false; // a new player has to start muted
+      document.querySelectorAll('.sound').forEach(b => b.setAttribute('aria-pressed', false));
+      makePlayer(); watchStart(p, 1);
+    }, 3500);
+  }, 1500);
+}
+function place() {
+  if (!playing) return;
+  const s = $('.stage', playing);
+  Object.assign(frame.style, { top: playing.offsetTop + s.offsetTop + 'px', left: s.offsetLeft + 'px', width: s.offsetWidth + 'px', height: s.offsetHeight + 'px' });
+}
+function setSound(on) {
+  soundOn = on;
+  document.querySelectorAll('.sound').forEach(b => b.setAttribute('aria-pressed', on));
+  if (!playerReady) return;
+  if (on) { player.unMute(); player.setVolume(100); } else player.mute();
+  if (playing) player.playVideo();
+}
+addEventListener('resize', place);
+
 function drawQuiz(p, { lesson }) {
+  backdrop(p, PHOTOS[lesson.id], 'blur');
   const [question, answers, because] = lesson.q, box = el('div', 'ask'), why = el('p', 'why');
   why.setAttribute('aria-live', 'polite');
   box.append(el('p', '', 'From a lesson you read'), el('h2', '', question));
@@ -216,7 +322,7 @@ function arrive(p) {
   const old = current; current = p; clearTimeout(dwell);
   // Left in under 2 seconds without swiping: a skip.
   if (old?.isConnected && !old.counted && !old.opened && !old.skipped && old.item.t) { old.skipped = true; nudge(old.item.t, -0.1); }
-  p.fill?.();
+  p.fill?.(); cue(p);
   dwell = setTimeout(() => settle(p), 2000);
   save(); topUp();
 }
@@ -225,14 +331,14 @@ function settle(p) {
   p.counted = true; rollDay();
   const it = p.item;
   if (it.kind !== 'recap') { state.n++; state.today++; }
-  if (it.kind === 'article') state.seen = [...state.seen, it.title].slice(-4000);
+  if (it.kind === 'article' || it.kind === 'video') state.seen = [...state.seen, it.kind === 'video' ? keyOf(it) : it.title].slice(-4000);
   if (it.kind === 'lesson') {
     state.cards[it.lesson.id] ??= { box: 0, at: 0, n: state.n + 5 };
     if (!state.todayLessons.includes(it.lesson.id)) state.todayLessons.push(it.lesson.id);
   }
   save(); topUp();
 }
-function ahead() { let n = 0, p = current ?? feed.firstElementChild; while ((p = p?.nextElementSibling)) n++; return n; }
+function ahead() { let n = 0, p = current ?? frame; while ((p = p?.nextElementSibling)) n++; return n; }
 function topUp() {
   while (ahead() < 3) {
     const it = nextItem();
@@ -241,13 +347,14 @@ function topUp() {
   }
   refill()?.then(() => { if (ahead() < 2 && pool.length) topUp(); });
 }
-addEventListener('online', () => { retryAt = 0; topUp(); });
+addEventListener('online', () => { retryAt = 0; topUp(); if (current) cue(current); });
 
 // ---------- Tabs
 let topicsChanged = false;
 function show(tab) {
   for (const id of ['feed', 'saved', 'you']) $('#' + id).hidden = id !== tab;
   document.querySelectorAll('nav button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  if (tab !== 'feed' && playerReady && playing) player.pauseVideo();
   if (tab === 'saved') drawSaved();
   if (tab === 'you') drawYou();
   if (tab === 'feed') {
@@ -255,13 +362,14 @@ function show(tab) {
       topicsChanged = false;
       while (current?.nextElementSibling) {
         const it = current.nextElementSibling.item;
-        queued.delete(it.kind === 'article' ? 'a' + it.title : it.kind === 'quiz' ? 'q' + it.lesson.id : it.lesson?.id);
+        queued.delete(it.kind === 'article' ? 'a' + it.title : it.kind === 'video' ? keyOf(it) : it.kind === 'quiz' ? 'q' + it.lesson.id : it.lesson?.id);
         current.nextElementSibling.remove();
       }
       pool = pool.filter(a => isOn(a.t));
       topUp();
     }
-    if (current) feed.scrollTop = current.offsetTop - feed.offsetTop; // hiding the feed resets its scroll
+    if (current) feed.scrollTop = current.offsetTop; // hiding the feed resets its scroll
+    place(); if (playerReady && playing) player.playVideo();
   }
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.tab));
@@ -273,9 +381,17 @@ function drawSaved() {
     const lesson = s.kind === 'lesson' && LESSONS.find(l => l.id === s.id);
     if (s.kind === 'lesson' && !lesson) return;
     const r = el('button', 'row'), d = el('span');
-    d.append(lesson ? lesson.s[0] : s.title, el('small', '', TOPICS[s.t].name));
+    d.append(lesson ? lesson.s[0] : plain(s.title), el('small', '', TOPICS[s.t].name + (s.kind === 'video' ? ', video' : '')));
     r.append(d); page.append(r);
-    r.onclick = () => openSheet(render(lesson ? { kind: 'lesson', t: s.t, lesson } : { ...s }));
+    r.onclick = () => {
+      const post = render(lesson ? { kind: 'lesson', t: s.t, lesson } : { ...s });
+      if (s.kind === 'video') { // saved videos get their own player, with YouTube's sound button
+        const f = el('iframe'); f.title = s.title; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.referrerPolicy = 'strict-origin-when-cross-origin';
+        f.src = `https://www.youtube-nocookie.com/embed/${s.id}?playsinline=1&rel=0&loop=1&playlist=${s.id}`;
+        $('.stage', post).append(f); $('.sound', post).remove();
+      }
+      openSheet(post);
+    };
   });
 }
 function drawYou() {
@@ -301,11 +417,14 @@ function drawYou() {
 // ---------- Reader
 function openSheet(content) {
   const close = el('button', 'close', 'Done'); close.onclick = () => sheet.close();
+  if (playerReady && playing) player.pauseVideo();
   sheet.replaceChildren(close, content); sheet.showModal(); sheet.focus();
 }
-sheet.addEventListener('close', () => { if (!$('#saved').hidden) drawSaved(); });
+sheet.addEventListener('close', () => {
+  sheet.replaceChildren(); // stops a saved video
+  if (!$('#saved').hidden) drawSaved(); });
 function openReader(it) {
-  const r = el('div', 'reader'); r.append(el('h2', '', it.title.replace(/ \([^)]*\)$/, '')));
+  const r = el('div', 'reader'); r.append(el('h2', '', plain(it.title)));
   it.text.split('\n').filter(Boolean).forEach(x => r.append(el('p', '', x)));
   const a = el('a', 'link', 'Full article on Wikipedia'); a.target = '_blank'; a.rel = 'noopener';
   a.href = 'https://en.wikipedia.org/wiki/' + encodeURIComponent(it.title.replace(/ /g, '_'));
