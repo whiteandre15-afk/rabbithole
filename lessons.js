@@ -1,332 +1,272 @@
 // Every lesson in the app. To add one, copy a block and change it.
 // id: unique, never reuse. t: topic key. s: slides (first one is the hook).
-// A slide is a string, or {c: code, x: text}, or {blind: true} for the blind spot test.
+// A slide is a string, or {c: equation or code, x: text}.
 // q: [question, [right answer, wrong, wrong], why]. The app shuffles the answers.
 const TOPICS = {
-  brain:   { name: 'Brain', color: '#FF8FAB' },
-  mind:    { name: 'Psychology', color: '#5EE0B5' },
-  food:    { name: 'Nutrition', color: '#C8EC5A' },
-  code:    { name: 'Swift', color: '#FF7A4D' },
-  physics: { name: 'Physics', color: '#7EA0FF' },
-  spanish: { name: 'Spanish', color: '#FFD04D' },
-  money:   { name: 'Money', color: '#8FD0FF' },
-  history: { name: 'History', color: '#FF8A80' },
-  nature:  { name: 'Nature', color: '#86DE8A' },
-  space:   { name: 'Space', color: '#B79CFF' },
+  physics:     { name: 'Physics',     color: '#7EA0FF' },
+  quantum:     { name: 'Quantum',     color: '#C39BFF' },
+  optics:      { name: 'Optics',      color: '#5FE3E8' },
+  electronics: { name: 'Electronics', color: '#7CE38B' },
+  chips:       { name: 'Chips',       color: '#FFC857' },
+  robotics:    { name: 'Robotics',    color: '#FF9466' },
+  machining:   { name: 'Machining',   color: '#B8C4D6' },
+  propulsion:  { name: 'Propulsion',  color: '#FF7B7B' },
 };
 
 const LESSONS = [
-  // ---------- Brain
-  { id: 'b1', t: 'brain', s: [
-    'A memory is a connection that got stronger.',
-    'In 1973, Bliss and Lømo sent a quick burst of signals into a rabbit’s hippocampus. The connection it hit stayed stronger for hours.',
-    'The gate is the NMDA receptor. It opens only when the sending cell fires and the receiving cell is already active. Both, together.',
-    'When it opens, calcium rushes in and the cell adds more receptors. The next identical signal lands harder. This is called long-term potentiation.',
-  ], q: ['When does an NMDA receptor open?', ['When both cells are active together', 'Whenever the sending cell fires', 'Only during sleep'], 'It needs both at once, which is how the brain links two things that happen together.'] },
-  { id: 'b2', t: 'brain', s: [
-    'You can flinch before you know what you saw.',
-    'Joseph LeDoux traced fear in rats and found two routes from the senses to the amygdala.',
-    'The short route skips the cortex. It’s fast and crude: something long and thin is on the ground.',
-    'The long route goes through the cortex. It’s slower and detailed: that’s a hose. By then your body has already jumped.',
-  ], q: ['What does the short route to the amygdala skip?', ['The cortex', 'The thalamus', 'The eyes'], 'Skipping the cortex saves time and costs detail.'] },
-  { id: 'b3', t: 'brain', s: [
-    'Sleeping rats run the maze again.',
-    'Certain hippocampus cells fire only when a rat is in one particular spot. Run a maze and they fire in sequence.',
-    'In 1994, Wilson and McNaughton recorded those cells during sleep. Cells that had fired together in the maze fired together again.',
-    'Later work showed whole routes replayed, many times faster than real life. It’s one of the best explanations for why sleep locks in what you learned.',
-  ], q: ['What did the sleeping rats’ hippocampus cells do?', ['Repeated patterns from the maze', 'Went completely silent', 'Fired at random'], 'Replay during sleep is thought to help move new memories into long-term storage.'] },
-  { id: 'b4', t: 'brain', s: [
-    'There’s a hole in your vision. Find it.',
-    { blind: true },
-    'The optic nerve has to leave the eye somewhere. That exit has no light-sensing cells, so it sees nothing.',
-    'You never notice because the other eye covers it, and your brain fills the gap with whatever surrounds it.',
-  ], q: ['What causes the blind spot?', ['The exit point of the optic nerve', 'A scratch on the lens', 'The pupil being too small'], 'No light-sensing cells fit where the nerve passes through.'] },
-  { id: 'b5', t: 'brain', s: [
-    'He got better at a task he couldn’t remember doing.',
-    'In 1953, surgeons removed most of Henry Molaison’s hippocampus to stop his seizures. After that he couldn’t form new memories of events.',
-    'Brenda Milner had him trace a star while looking in a mirror. Each day he said he’d never seen it before. Each day he traced it better.',
-    'So facts and skills are stored differently. The hippocampus handles what happened. Skills lean on other areas, like the basal ganglia and cerebellum.',
-  ], q: ['What could Henry Molaison still learn?', ['New physical skills', 'New names', 'What he did yesterday'], 'Skill learning doesn’t depend on the hippocampus.'] },
-
-  // ---------- Psychology
-  { id: 'm1', t: 'mind', s: [
-    'Rereading feels like learning. It mostly isn’t.',
-    'Roediger and Karpicke had students study a passage. One group reread it. Another kept trying to recall it from memory.',
-    'Five minutes later, rereading won. A week later, the recall group remembered 61% and the rereading group 40%.',
-    'Pulling something out of memory strengthens it. That’s why this app quizzes you on lessons days later.',
-  ], q: ['Which is best for remembering something next week?', ['Trying to recall it', 'Rereading it', 'Highlighting it'], 'The effort of recall is what does the work.'] },
-  { id: 'm2', t: 'mind', s: [
-    'The gambler and the pigeon have the same problem.',
-    'B. F. Skinner gave pigeons food for pecking. When the reward came after an unpredictable number of pecks, they pecked fast and kept going.',
-    'It also lasted longest after the food stopped. A dry spell looks the same as bad luck.',
-    'Slot machines run on this schedule. So does a feed: most posts are nothing, and the next one might be great.',
-  ], q: ['Which reward schedule is hardest to quit?', ['An unpredictable number of tries', 'Every single try', 'Every tenth try exactly'], 'With unpredictable rewards, you can’t tell when they’ve stopped.'] },
-  { id: 'm3', t: 'mind', s: [
-    'Half of people miss the gorilla.',
-    'Simons and Chabris asked people to count basketball passes in a video. Midway, someone in a gorilla suit walked through the players.',
-    'About half never saw it. Many insisted it wasn’t there until they watched again.',
-    'You see what you’re attending to. The rest can cross your eyes without reaching you, and you won’t know you missed it.',
-  ], q: ['Why did people miss the gorilla?', ['Their attention was on counting', 'The video was too blurry', 'It was only there for one frame'], 'This is called inattentional blindness.'] },
-  { id: 'm4', t: 'mind', s: [
-    'He’s rude. You’re just having a bad day.',
-    'When others mess up, we blame who they are. When we do, we blame the situation.',
-    'In 1967, Jones and Harris showed people essays praising Castro and said the writers were assigned that side. Readers still assumed the writers partly believed it.',
-    'Next time someone cuts you off, ask what situation would make you drive like that.',
-  ], q: ['What is the fundamental attribution error?', ['Blaming character over situation', 'Blaming yourself for everything', 'Forgetting who said something'], 'We underrate how much circumstances drive other people’s behavior.'] },
-  { id: 'm5', t: 'mind', s: [
-    'You’re bad at guessing how long pain will last.',
-    'Dan Gilbert’s team asked professors how they’d feel years after being denied tenure. They predicted lasting misery.',
-    'Professors who really had been denied were about as happy as the ones who got it.',
-    'We picture the loss and forget everything else that will be going on. We also forget how good we are at adjusting.',
-  ], q: ['When people predict how they’ll feel after a setback, they usually…', ['Overestimate how long it will hurt', 'Get it about right', 'Underestimate how bad it will be'], 'Gilbert and colleagues call it the durability bias.'] },
-
-  // ---------- Nutrition
-  { id: 'f1', t: 'food', s: [
-    'Caffeine doesn’t give you energy.',
-    'While you’re awake, a molecule called adenosine builds up in your brain and makes you sleepy.',
-    'Caffeine fits the same receptor and blocks it. The adenosine is still there, waiting. When the caffeine clears, you feel it.',
-    'Half of it is still in you after roughly five hours. 200 mg at 4 pm is about 100 mg at 9 pm.',
-  ], q: ['How does caffeine keep you awake?', ['It blocks adenosine receptors', 'It destroys adenosine', 'It adds calories'], 'It hides the tired signal without removing it.'] },
-  { id: 'f2', t: 'food', s: [
-    'The first five pounds are mostly water.',
-    'Your body stores carbs as glycogen, roughly 500 grams of it in muscle and liver.',
-    'Each gram is stored with about 3 grams of water. Cut carbs or calories hard and both leave together.',
-    'That’s why the scale drops fast in week one, then slows. It’s also why one big pasta night can add pounds that aren’t fat.',
-  ], q: ['Why does weight drop so fast in week one of a diet?', ['Glycogen and its water leave', 'Fat burns fastest at first', 'Muscle turns into fat'], 'Judge a diet by the trend after the first couple of weeks.'] },
-  { id: 'f3', t: 'food', s: [
-    'Squeeze a lemon on your lentils.',
-    'Iron from plants is harder to absorb than iron from meat.',
-    'Vitamin C keeps it in a form your gut can take in. Eating the two together can raise absorption several times over.',
-    'Coffee and tea do the reverse. If your iron is low, keep them an hour or so away from the meal.',
-  ], q: ['What helps you absorb iron from plants?', ['Vitamin C', 'Coffee', 'Calcium'], 'Peppers, citrus and tomatoes all work.'] },
-  { id: 'f4', t: 'food', s: [
-    'Creatine buys you one or two more reps.',
-    'Muscles run on ATP, and a hard set burns through it in seconds.',
-    'Creatine is stored as phosphocreatine, which rebuilds ATP almost instantly. It covers roughly the first ten seconds of all-out effort.',
-    '3 to 5 grams a day fills your muscles in about four weeks. Loading only gets you there sooner.',
-  ], q: ['What does phosphocreatine do?', ['Rebuilds ATP quickly', 'Builds muscle protein directly', 'Burns fat'], 'Faster ATP means a bit more work per set, and that adds up.'] },
-  { id: 'f5', t: 'food', s: [
-    'Same nutrients offered. 500 more calories eaten.',
-    'In 2019, Kevin Hall’s team had 20 adults live in a lab: two weeks of ultra-processed food, two weeks of minimally processed.',
-    'The meals were matched for calories, sugar, fat, fiber and protein. People could eat as much as they wanted.',
-    'On ultra-processed food they ate about 500 more calories a day and gained around two pounds. They also ate faster.',
-  ], q: ['On the ultra-processed diet, people…', ['Ate about 500 more calories a day', 'Ate the same amount', 'Ate less but gained weight'], 'Eating speed is one likely reason: fullness signals arrive late.'] },
-
-  // ---------- Swift
-  { id: 'c1', t: 'code', s: [
-    'An optional is a box that might be empty.',
-    { c: 'let ages = ["Sam": 31]\nlet a = ages["Sam"]\n// a is Int?, not Int', x: 'Sam might not be in the dictionary, so Swift hands you a box: Int?' },
-    { c: 'if let age = ages["Sam"] {\n  print(age + 1)\n}', x: 'if let opens the box. The code inside runs only when there’s a value.' },
-    { c: 'let age = ages["Kim"] ?? 0', x: '?? gives a fallback. Using ! says “trust me, it’s full” and crashes when you’re wrong.' },
-  ], q: ['What does ages["Kim"] ?? 0 give if Kim isn’t there?', ['0', 'nil', 'A crash'], '?? supplies the value on its right when the left is nil.'] },
-  { id: 'c2', t: 'code', s: [
-    'Structs copy. Classes share.',
-    { c: 'struct Run { var miles = 3 }\nvar a = Run()\nvar b = a\nb.miles = 10\n// a.miles is still 3', x: 'With a struct, b is its own copy. Changing it leaves a alone.' },
-    { c: 'class Plan { var miles = 3 }\nlet a = Plan()\nlet b = a\nb.miles = 10\n// a.miles is now 10', x: 'With a class, a and b point to the same object.' },
-    'Interviewers ask this constantly. Short version: structs are value types, classes are reference types. Start with a struct.',
-  ], q: ['var b = a, then you change b. When does a change too?', ['When it’s a class', 'When it’s a struct', 'Always'], 'Two class variables can refer to one object.'] },
-  { id: 'c3', t: 'code', s: [
-    'Let the bad case leave first.',
-    { c: 'func greet(_ name: String?) {\n  guard let name else { return }\n  print("Hi \\(name)")\n}', x: 'guard checks a condition. If it fails, you must exit right there.' },
-    'After the guard, name is a normal String for the rest of the function. No nesting.',
-    'Use if let when you need the value for a few lines. Use guard let when the whole function is pointless without it.',
-  ], q: ['What must the else block of a guard do?', ['Leave the current scope', 'Print an error', 'Set a default value'], 'return, throw, break or continue all count.'] },
-  { id: 'c4', t: 'code', s: [
-    'Array or Set? One question decides.',
-    { c: 'let list = [4, 8, 15]\nlist.contains(15)', x: 'An array checks each item in turn. A million items can mean a million checks.' },
-    { c: 'let seen: Set = [4, 8, 15]\nseen.contains(15)', x: 'A set jumps almost straight to the answer, at any size.' },
-    'Need order or duplicates? Array. Mostly asking “is this in here?” Set. In interviews: O(n) versus O(1) on average.',
-  ], q: ['Which is faster for contains() on a million items?', ['Set', 'Array', 'They’re the same'], 'A set uses a hash to find the right spot.'] },
-  { id: 'c5', t: 'code', s: [
-    'map is a for loop with the boring part removed.',
-    { c: 'var out: [Int] = []\nfor n in [1, 2, 3] {\n  out.append(n * 2)\n}', x: 'The long way: make an empty array, loop, append.' },
-    { c: 'let out = [1, 2, 3].map { $0 * 2 }\n// [2, 4, 6]', x: '$0 is the current item. map gives back a new array of the same length.' },
-    { c: '[1, 2, 3].filter { $0 > 1 }\n// [2, 3]', x: 'filter keeps the items where the test is true.' },
-  ], q: ['What is [1, 2, 3].map { $0 + 1 }?', ['[2, 3, 4]', '[1, 2, 3, 1]', '6'], 'map runs the closure on each item and collects the results.'] },
-
   // ---------- Physics
-  { id: 'p1', t: 'physics', s: [
-    'Going 60 instead of 30 is four times worse.',
-    'Kinetic energy is ½mv². The speed is squared, so double the speed means four times the energy.',
-    'Brakes have to turn all of it into heat. At the same braking force, that takes four times the distance.',
-    'At 30 mph, a car needs roughly 45 feet to brake. At 60, about 180. That’s before your reaction time.',
-  ], q: ['Triple your speed. What happens to kinetic energy?', ['9 times as much', '3 times as much', '6 times as much'], '3 squared is 9.'] },
-  { id: 'p2', t: 'physics', s: [
-    'Astronauts aren’t weightless because gravity is gone.',
-    'At the space station, about 400 km up, gravity is still around 90% as strong as where you’re sitting.',
-    'The station is falling the whole time. It’s also moving sideways at 7.7 km per second, so the ground curves away as fast as it falls.',
-    'Everything inside falls together, so nothing presses on anything. An orbit is a fall that keeps missing.',
-  ], q: ['Why do astronauts float?', ['They and the station fall together', 'There’s no gravity up there', 'The air holds them up'], 'You’d float in a falling elevator too, briefly.'] },
-  { id: 'p3', t: 'physics', s: [
-    'The metal isn’t colder than the wood.',
-    'Leave both in a room overnight and they reach the same temperature. The metal still feels colder.',
-    'Your skin doesn’t sense an object’s temperature. It senses its own, which depends on how fast heat is leaving.',
-    'Metal carries heat away from your hand quickly. Wood barely does. In a hot sauna, the same fact makes metal burn and wood feel fine.',
-  ], q: ['Metal and wood are both at room temperature. Why does metal feel colder?', ['It pulls heat from you faster', 'It’s actually colder', 'It reflects heat'], 'High thermal conductivity means fast heat flow.'] },
-  { id: 'p4', t: 'physics', s: [
-    'The sky is blue because red goes straight through.',
-    'Air molecules scatter short wavelengths far more than long ones. The strength goes as one over wavelength to the fourth power.',
-    'Blue light scatters roughly six times more than deep red, so blue reaches you from every direction.',
-    'At sunset, light crosses much more air. The blue is scattered out along the way, and the reds are what’s left.',
-  ], q: ['Why are sunsets red?', ['Blue is scattered out on a longer path', 'The sun cools down', 'Oceans reflect red light'], 'Same effect as the blue sky, with more air in the way.'] },
-  { id: 'p5', t: 'physics', s: [
-    'Your map app has to correct for Einstein.',
-    'GPS works by timing signals from satellites, so their clocks have to be nearly perfect.',
-    'Moving fast slows those clocks by about 7 microseconds a day. Weaker gravity speeds them up by about 45. Net: 38 microseconds fast.',
-    'Light covers 11 km in that time. Without the correction, distance errors would grow by kilometers a day.',
-  ], q: ['Compared with ours, GPS satellite clocks run…', ['Slightly fast', 'Slightly slow', 'Exactly the same'], 'The gravity effect beats the speed effect.'] },
+  { id: 'ph1', t: 'physics', s: [
+    'Physics can be rewritten without forces.',
+    { c: 'S = ∫ (T − V) dt', x: 'Take kinetic energy minus potential energy and add it up along a path. That total is the action.' },
+    'Of all the paths between two points, nature takes one where the action is stationary: nudge the path slightly and S doesn’t change to first order.',
+    'Out of that comes F = ma. The same recipe, with a different T − V, gives electromagnetism, general relativity and quantum field theory.',
+  ], q: ['What is stationary along the true path?', ['The action', 'The total energy', 'The speed'], 'It’s often a minimum, but the real condition is stationary.'] },
+  { id: 'ph2', t: 'physics', s: [
+    'Energy is conserved because the laws don’t change over time.',
+    'In 1918 Emmy Noether proved that every continuous symmetry of the action comes with a conserved quantity.',
+    { c: 'time shift      →  energy\nspace shift     →  momentum\nrotation        →  angular momentum', x: 'Run the experiment later, over there, or turned around. If the physics is the same, something is conserved.' },
+    'It works backwards as a warning. An expanding universe isn’t the same at every time, so light traveling across it loses energy and nothing has to receive it.',
+  ], q: ['Which symmetry gives conservation of momentum?', ['Shifting in space', 'Shifting in time', 'Rotating'], 'Same laws here and there means momentum is conserved.'] },
+  { id: 'ph3', t: 'physics', s: [
+    'Entropy is counting.',
+    { c: 'S = k ln W', x: 'W is the number of microscopic arrangements that look the same from the outside.' },
+    'Flip 100 coins. All heads can happen 1 way. Fifty-fifty can happen about 10²⁹ ways. Shake the box and you know where it ends up.',
+    'A gas has around 10²³ particles, not 100. The second law is this same bet at odds so extreme that you never see it lose.',
+  ], q: ['Why does entropy tend to rise?', ['Far more arrangements look disordered', 'A force pushes toward disorder', 'Energy is used up'], 'No force needed, only overwhelming odds.'] },
+  { id: 'ph4', t: 'physics', s: [
+    'The speed of light was hiding in a circuit lab.',
+    'Maxwell’s equations contain two measured constants. ε₀ sets the strength of electric fields, μ₀ of magnetic ones.',
+    { c: 'c = 1 / √(μ₀ ε₀)\n  = 1 / √(1.257e−6 × 8.854e−12)\n  ≈ 2.998e8 m/s', x: 'Combine the equations and you get a wave. This is its speed.' },
+    'Maxwell saw the number match light and concluded light is an electromagnetic wave. The equations never say relative to what, and Einstein took that seriously.',
+  ], q: ['What did Maxwell’s wave speed depend on?', ['Two constants, μ₀ and ε₀', 'The speed of the source', 'The color of the light'], 'No reference frame appears, which is the seed of special relativity.'] },
 
-  // ---------- Spanish
-  { id: 's1', t: 'spanish', s: [
-    'Spanish has two words for “is.”',
-    'Ser is for what something is. Soy Ana. Soy de Chicago. La casa es grande.',
-    'Estar is for how or where it is. Estoy cansado. Estoy en casa. La puerta está abierta.',
-    'The choice changes meaning. Es aburrido: he’s boring. Está aburrido: he’s bored.',
-  ], q: ['How do you say “I’m tired”?', ['Estoy cansado', 'Soy cansado', 'Tengo cansado'], 'Tired is a state, so it takes estar.'] },
-  { id: 's2', t: 'spanish', s: [
-    'Learn five endings, get thousands of verbs.',
-    'Most -ar verbs work the same way. Take hablar, to speak, and drop the -ar.',
-    'Yo hablo. Tú hablas. Ella habla. Nosotros hablamos. Ellos hablan.',
-    'Now you have trabajar too: trabajo, trabajas, trabaja, trabajamos, trabajan. The ending says who, so you can skip “yo.”',
-  ], q: ['“We work” is…', ['Trabajamos', 'Trabajan', 'Trabajo'], '-amos means we.'] },
-  { id: 's3', t: 'spanish', s: [
-    'In Spanish you don’t like coffee. Coffee pleases you.',
-    'Me gusta el café. Word for word: to me, the coffee is pleasing.',
-    'The verb matches the thing you like. One thing: me gusta. More than one: me gustan los tacos.',
-    'Swap the first word to change who: te gusta, le gusta, nos gusta. For doing something: me gusta correr.',
-  ], q: ['“I like the tacos” is…', ['Me gustan los tacos', 'Me gusta los tacos', 'Yo gusto los tacos'], 'Tacos are plural, so the verb is too.'] },
-  { id: 's4', t: 'spanish', s: [
-    'Don’t say you’re embarazado.',
-    'Embarazada means pregnant. For embarrassed, say tengo vergüenza or me da pena.',
-    'Éxito is success, not exit. The exit is la salida.',
-    'Ropa is clothes, not rope. Sopa is soup, not soap. Soap is jabón.',
-  ], q: ['What does éxito mean?', ['Success', 'Exit', 'Excited'], 'The sign over the door says salida.'] },
-  { id: 's5', t: 'spanish', s: [
-    'You can talk about the future today.',
-    'You need one verb: ir, to go. Voy, vas, va, vamos, van.',
-    'Add a, then any verb unchanged. Voy a comer: I’m going to eat. Vamos a salir: we’re going to go out.',
-    'It’s how people talk about plans every day, and there’s no new tense to learn.',
-  ], q: ['“I’m going to work” (tomorrow, a shift) is…', ['Voy a trabajar', 'Voy trabajo', 'Vamos a trabajar'], 'voy + a + the plain verb.'] },
+  // ---------- Quantum
+  { id: 'qu1', t: 'quantum', s: [
+    'Uncertainty isn’t about clumsy measurement.',
+    { c: 'Δx · Δp ≥ ħ / 2', x: 'Spread in position times spread in momentum has a floor.' },
+    'Momentum is set by wavelength. A wave with one exact wavelength goes on forever, so it has no location. To squeeze it into one spot you must mix many wavelengths.',
+    'That’s a fact about waves. A short click has no single pitch for the same reason. A perfect instrument wouldn’t get around it.',
+  ], q: ['Where does the uncertainty principle come from?', ['The math of waves', 'Imperfect instruments', 'Photons bumping electrons'], 'Position and momentum are Fourier transforms of each other.'] },
+  { id: 'qu2', t: 'quantum', s: [
+    'You can image atoms with a current that shouldn’t exist.',
+    { c: 'T ≈ e^(−2κd)', x: 'An electron’s wave doesn’t stop at a barrier. It decays through it, so there’s some chance of appearing on the far side.' },
+    'A scanning tunneling microscope holds a sharp tip under a nanometer from a surface. Electrons tunnel across the gap.',
+    'Because the falloff is exponential, moving one ångström changes the current about tenfold. That sensitivity is what resolves single atoms.',
+  ], q: ['Why is an STM so sensitive to height?', ['Tunneling falls off exponentially', 'The tip touches the atoms', 'It uses very short wavelength light'], 'A tiny change in gap is a huge change in current.'] },
+  { id: 'qu3', t: 'quantum', s: [
+    'One number rules out hidden instructions.',
+    'Maybe entangled particles agree because they left with a shared plan. John Bell found a way to test that.',
+    { c: 'shared plan:   |S| ≤ 2\nquantum:       |S| ≤ 2√2 ≈ 2.83', x: 'S combines how often two distant detectors agree at different angle settings.' },
+    'Experiments land above 2. So no local plan explains it. You still can’t send a message with it, because each side alone sees pure noise. The work won the 2022 Nobel Prize.',
+  ], q: ['What does measuring S above 2 rule out?', ['Local hidden instructions', 'Quantum mechanics', 'The speed of light limit'], 'No signal travels, but the correlations are too strong for a pre-agreed plan.'] },
+  { id: 'qu4', t: 'quantum', s: [
+    'Why quantum computers live at 15 millikelvin.',
+    'A transmon qubit is a tiny superconducting circuit: a capacitor and a Josephson junction. Its two lowest energy levels are 0 and 1.',
+    { c: 'E = hf,  f ≈ 5 GHz\nE / k ≈ 0.24 K', x: 'That’s the gap between 0 and 1, written as a temperature.' },
+    'If the surroundings are anywhere near 0.24 K, heat flips the qubit at random. So it sits in a dilution refrigerator at about 0.015 K, colder than deep space.',
+  ], q: ['Why must a 5 GHz qubit be so cold?', ['Heat would flip it at random', 'To make it compute faster', 'To shrink the wires'], 'kT has to be far below hf.'] },
 
-  // ---------- Money
-  { id: 'd1', t: 'money', s: [
-    'Divide 72 by the interest rate.',
-    'You get the years it takes to double. At 8%, 72 / 8 is 9 years.',
-    'It works against you too. A credit card at 24% doubles what you owe in about 3 years if you pay nothing.',
-    'And on prices: at 3% inflation, cash loses half its buying power in about 24 years.',
-  ], q: ['Money growing at 6% doubles in about…', ['12 years', '6 years', '20 years'], '72 / 6 = 12.'] },
-  { id: 'd2', t: 'money', s: [
-    'A 1% fee can cost a quarter of the pot.',
-    'Put $10,000 away for 30 years at 7%. You end up with about $76,000.',
-    'Pay a 1% yearly fee, so you earn 6%. You end up with about $57,000.',
-    'The fee also takes everything that money would have earned. That’s the case for cheap index funds.',
-  ], q: ['Why does a small yearly fee cost so much?', ['You lose its future growth too', 'It goes up every year', 'It’s taxed twice'], 'Compounding works on fees just like returns.'] },
-  { id: 'd3', t: 'money', s: [
-    'Lose 50% and you need 100% to get back.',
-    '$1,000 falls by half to $500. To reach $1,000 again, $500 has to double.',
-    'It gets steep fast. Down 20% needs 25%. Down 80% needs 400%.',
-    'That’s why traders size positions small. Avoiding the deep hole matters more than any one big win.',
-  ], q: ['You’re down 20%. What gain gets you even?', ['25%', '20%', '40%'], '80 to 100 is a gain of 20 on 80, which is 25%.'] },
-  { id: 'd4', t: 'money', s: [
-    'A raise can’t shrink your paycheck through tax brackets.',
-    'Each rate applies only to the dollars inside its bracket.',
-    'Say it’s 12% up to $50,000 and 22% above. Go from $50,000 to $51,000 and only that last $1,000 is taxed at 22%.',
-    'You keep $780 of it. The real exception is benefits with an income cutoff, which can drop when you earn more.',
-  ], q: ['You move into a higher tax bracket. What gets the higher rate?', ['Only income above the line', 'All of your income', 'Nothing until next year'], 'That’s what “marginal” means.'] },
-  { id: 'd5', t: 'money', s: [
-    'The money’s gone either way.',
-    'You paid $80 for a ticket. On the night, you’re sick and don’t want to go.',
-    'Go or stay, the $80 is spent. The only real question is which evening you’d prefer from here.',
-    'That’s a sunk cost. Ask: if I got this for free today, would I still choose it?',
-  ], q: ['What should a sunk cost change about your decision?', ['Nothing', 'Make you more likely to continue', 'Make you quit'], 'Only costs and benefits still ahead of you count.'] },
+  // ---------- Optics
+  { id: 'op1', t: 'optics', s: [
+    'Add a layer of glass and less light bounces off.',
+    'Bare glass reflects about 4% per surface. A camera lens with a dozen surfaces would be a foggy mess.',
+    { c: 't = λ / 4n\n  = 550 nm / (4 × 1.38)\n  ≈ 100 nm', x: 'Coat it with magnesium fluoride this thick. Light reflected from the bottom travels half a wavelength further than light from the top.' },
+    'The two reflections arrive out of step and cancel. The energy isn’t lost: it goes through. It’s tuned for green, so what’s left over looks purple.',
+  ], q: ['Why a quarter wavelength thick?', ['The round trip adds half a wave', 'It absorbs a quarter of the light', 'Thicker coatings crack'], 'Down and back is two quarters, which flips the wave.'] },
+  { id: 'op2', t: 'optics', s: [
+    'No amount of zoom beats this limit.',
+    { c: 'd = 0.61 λ / NA', x: 'The smallest gap a perfect lens can resolve. NA measures how wide a cone of light it collects.' },
+    'Green light with the best oil lens, NA 1.4, gives about 240 nm. Past that you get a bigger blur and no new detail.',
+    'You have two honest moves: shorter wavelength or a wider cone. Chipmakers do both. Super-resolution microscopes cheat by switching single molecules on one at a time.',
+  ], q: ['How do you resolve finer detail?', ['Shorter wavelength or higher NA', 'More magnification', 'A brighter lamp'], 'Diffraction sets the limit, not lens quality.'] },
+  { id: 'op3', t: 'optics', s: [
+    'A laser needs more atoms up than down.',
+    'A photon passing an excited atom can trigger it to release a twin: same frequency, phase and direction.',
+    'But the same photon can also be absorbed by an unexcited atom. At any normal temperature the unexcited ones outnumber the rest, so light dies out.',
+    'Pump energy in until excited atoms are the majority. That’s population inversion. It takes at least three levels, because pumping two evens out at 50/50. Mirrors then send the light back through.',
+  ], q: ['Why can’t you make a simple two-level laser by pumping harder?', ['It tops out at half excited', 'The atoms ionize', 'Mirrors don’t work on it'], 'Pumping also triggers emission, so it stalls at 50/50.'] },
+  { id: 'op4', t: 'optics', s: [
+    'LIGO measures a thousandth of a proton.',
+    'Split a laser down two 4 km arms, bounce it back and recombine it. If the arms match, the waves cancel at the detector.',
+    { c: 'ΔL ≈ 10⁻¹⁸ m\nproton ≈ 1.7 × 10⁻¹⁵ m', x: 'A passing gravitational wave stretches one arm and squeezes the other by about this much.' },
+    'It works because each beam averages over a huge number of photons and surface atoms, and because the light bounces about 300 times, making each arm act over 1,000 km long.',
+  ], q: ['What does a gravitational wave do to LIGO’s arms?', ['Stretches one and squeezes the other', 'Heats the mirrors', 'Slows the laser in both'], 'The mismatch lets a little light reach the detector.'] },
 
-  // ---------- History
-  { id: 'h1', t: 'history', s: [
-    'Cleopatra lived closer to the Moon landing than to the Great Pyramid.',
-    'The Great Pyramid was finished around 2560 BC. Cleopatra was born in 69 BC, nearly 2,500 years later.',
-    'From her birth to Apollo 11 is about 2,040 years.',
-    'To her, the pyramids were already ancient. Greek and Roman tourists visited them and carved graffiti in Egypt’s monuments.',
-  ], q: ['About how old was the Great Pyramid when Cleopatra was born?', ['2,500 years', '500 years', '100 years'], 'Ancient Egypt lasted longer than the time since it ended.'] },
-  { id: 'h2', t: 'history', s: [
-    'He proved handwashing saved lives. They ignored him.',
-    'Vienna, 1847. Mothers on the doctors’ ward were dying far more often than on the midwives’ ward.',
-    'Ignaz Semmelweis noticed that doctors came straight from autopsies. He made them wash in chlorinated lime. Deaths fell from about 18% in April to about 2% by June.',
-    'He couldn’t explain why it worked, since germ theory came later, and many doctors were insulted. He died in an asylum in 1865.',
-  ], q: ['Why did many doctors reject Semmelweis?', ['He couldn’t explain why it worked', 'His numbers got worse', 'Chlorine was illegal'], 'Good evidence without a mechanism is easy to dismiss.'] },
-  { id: 'h3', t: 'history', s: [
-    'The plague gave workers a raise.',
-    'From 1347 to 1351, the Black Death killed somewhere between a third and half of Europe.',
-    'The land was still there and the workers weren’t. Survivors could ask for more or walk to the next lord.',
-    'England passed a law in 1351 to force wages back down. It mostly failed, and helped lead to the Peasants’ Revolt of 1381.',
-  ], q: ['Why did wages rise after the Black Death?', ['Workers became scarce', 'Kings ordered it', 'New machines arrived'], 'Same demand, far fewer hands.'] },
-  { id: 'h4', t: 'history', s: [
-    'One man decided it was a glitch.',
-    'On September 26, 1983, a Soviet warning system reported five American missiles on the way.',
-    'Stanislav Petrov was on duty. He reasoned that a real first strike wouldn’t be five missiles, and ground radar showed nothing.',
-    'He reported a false alarm. He was right: satellites had mistaken sunlight on clouds for launches.',
-  ], q: ['What made Petrov doubt the alarm?', ['Five missiles was too few for a real attack', 'The Americans phoned him', 'The system had been switched off'], 'He asked whether the data made sense before trusting it.'] },
-  { id: 'h5', t: 'history', s: [
-    'Before Gutenberg, a book took months.',
-    'Scribes copied each one by hand. A library with a few hundred volumes was a big one.',
-    'Around 1450, Gutenberg combined movable metal type, oil-based ink and a press. By 1500, Europe had printed millions of books.',
-    'Printers soon ran off Luther’s pamphlets faster than anyone could suppress them. Cheap copies changed who got to argue.',
-  ], q: ['What did Gutenberg combine around 1450?', ['Metal type, oil-based ink and a press', 'Paper, steam and glue', 'Woodblocks and photography'], 'Movable type already existed in East Asia. His system made it fast in Europe.'] },
+  // ---------- Electronics
+  { id: 'el1', t: 'electronics', s: [
+    'Your MOSFET is hot because of the in-between.',
+    'Fully on, it’s a tiny resistor. Fully off, no current flows. Neither wastes much. Switching passes through both high voltage and high current at once.',
+    { c: 'P ≈ ½ · V · I · (t_rise + t_fall) · f\n48 V, 10 A, 40 ns, 100 kHz → 0.96 W\n                    1 MHz → 9.6 W', x: 'Ten times the frequency, ten times the loss.' },
+    'So drive the gate hard. It behaves like a capacitor, and a weak driver charges it slowly. But too fast and you get ringing and radio noise. Gate resistors set the trade.',
+  ], q: ['How do you cut switching loss at a fixed frequency?', ['Switch the gate faster', 'Use a bigger gate resistor', 'Lower the load’s resistance'], 'Less time in between means less energy burned per cycle.'] },
+  { id: 'el2', t: 'electronics', s: [
+    'That little capacitor is there because wires are slow.',
+    { c: 'V = L · di/dt\n  = 1 nH × 1 A / 1 ns\n  = 1 V', x: 'A chip suddenly wants 1 amp. One millimeter or so of wiring has about 1 nH, and that alone drops a volt.' },
+    'A 100 nF capacitor right at the pin supplies the burst locally while the regulator catches up.',
+    'Distance matters more than value. A bigger capacitor farther away has more inductance in its path, and at high frequency inductance is all that counts.',
+  ], q: ['Why put decoupling capacitors right at the pin?', ['To keep inductance low', 'To save board space', 'To keep them cool'], 'Every millimeter of loop adds inductance.'] },
+  { id: 'el3', t: 'electronics', s: [
+    'Past a certain speed, a trace stops being a wire.',
+    'Signals on a circuit board move about 15 cm per nanosecond. With a 1 ns edge, a trace longer than about 2.5 cm sees the edge as a wave traveling along it.',
+    { c: 'Z₀ = √(L / C)\nreflection = (Z_L − Z₀) / (Z_L + Z₀)', x: 'The wave sees an impedance, often designed to be 50 Ω. If the end doesn’t match, part of it bounces back.' },
+    'What counts is edge speed, not clock speed. A 1 MHz signal with 1 ns edges still rings. A series resistor at the source is the usual fix.',
+  ], q: ['What decides if a trace needs impedance control?', ['Edge time versus trace length', 'Clock frequency alone', 'Trace current'], 'Fast edges contain high frequencies, whatever the clock is.'] },
+  { id: 'el4', t: 'electronics', s: [
+    'Drop 12 volts to 3.3 without burning the difference.',
+    'A linear regulator turns the extra 8.7 V into heat. A buck converter chops the input on and off and lets an inductor smooth it.',
+    { c: 'V_out = D · V_in\nD = 3.3 / 12 = 27.5%\nΔI = (V_in − V_out) · D / (L · f)', x: 'D is the fraction of time the switch is on. ΔI is how much the inductor current ripples.' },
+    'With 4.7 µH at 500 kHz the ripple is about 1 A. Double the frequency and you can halve the inductor, but switching loss doubles. That’s the whole design fight.',
+  ], q: ['What happens if you raise the switching frequency?', ['Smaller inductor, more switching loss', 'Bigger inductor, less loss', 'Output voltage rises'], 'Size against heat.'] },
+
+  // ---------- Chips
+  { id: 'ch1', t: 'chips', s: [
+    'The light that prints chips comes from exploding tin.',
+    'An EUV source fires at 50,000 molten tin droplets a second. One laser pulse flattens each droplet, a second turns it to plasma, and the plasma glows at 13.5 nm.',
+    'Air absorbs that light. So does glass. The whole path is in vacuum and uses mirrors with dozens of alternating molybdenum and silicon layers.',
+    { c: '0.7¹⁰ ≈ 0.028', x: 'Each mirror reflects about 70%. After ten bounces, under 3% is left. That’s why the source has to be so violent.' },
+  ], q: ['Why does EUV lithography use mirrors?', ['Lenses absorb 13.5 nm light', 'Mirrors are cheaper', 'Mirrors magnify more'], 'Nearly everything absorbs EUV, including air.'] },
+  { id: 'ch2', t: 'chips', s: [
+    'Clock speeds stalled around 2005. Here’s why.',
+    'For decades, shrinking a transistor let you lower its voltage too. Power per area stayed flat while everything got faster.',
+    { c: '(kT / q) · ln 10 ≈ 60 mV per decade', x: 'At room temperature, cutting a transistor’s off-current tenfold takes at least 60 mV of gate voltage. No design of an ordinary transistor beats it.' },
+    'So the threshold voltage couldn’t keep falling without huge leakage. Voltage stuck near 1 V, heat took over, and the industry went to more cores instead of faster ones.',
+  ], q: ['Why couldn’t voltage keep shrinking?', ['Transistors would leak when off', 'Wires would melt', 'Lithography couldn’t print it'], 'The 60 mV per decade limit comes from temperature.'] },
+  { id: 'ch3', t: 'chips', s: [
+    'Big chips fail for a simple reason: area.',
+    { c: 'yield ≈ e^(−A · D)', x: 'A is chip area, D is defects per area. One bad speck kills a die.' },
+    { c: 'D = 0.1 per cm²\n1 cm² die  →  90% good\n8 cm² die  →  45% good', x: 'Same factory, same defects.' },
+    'So split the big chip into small ones, test each, and join only the good ones on a shared base. Those are chiplets, and that’s much of why AMD and others moved to them.',
+  ], q: ['Why do chiplets improve yield?', ['Small dies dodge more defects', 'They run cooler', 'They need no testing'], 'A defect costs you a small piece instead of the whole chip.'] },
+  { id: 'ch4', t: 'chips', s: [
+    'Transistors stood up, then got wrapped.',
+    'A gate controls a channel by its electric field. Make the channel short enough and the drain starts controlling it too, so it won’t turn off.',
+    'The FinFET stood the channel up as a fin so the gate could cover three sides. Intel shipped it in 2011.',
+    'The newest designs stack thin silicon sheets with gate on all four sides. More grip means a shorter channel that still shuts off. “3 nm” is a brand name: nothing on the chip is 3 nm long.',
+  ], q: ['Why wrap the gate around the channel?', ['Better control when it’s off', 'It’s easier to print', 'It removes heat'], 'More gate coverage beats the drain’s influence.'] },
+
+  // ---------- Robotics
+  { id: 'ro1', t: 'robotics', s: [
+    'Your gearbox makes the motor 100 times heavier.',
+    { c: 'J_felt = N² · J_motor', x: 'Through a gear ratio of N, the output feels the rotor’s inertia multiplied by N squared.' },
+    'A 10:1 gearbox gives 10 times the torque and 100 times the inertia. At 100:1 it’s 10,000 times. Push on that arm and it feels like a wall.',
+    'So modern robot dogs use big flat motors with low ratios, around 6:1 to 10:1. The leg gives when it hits the ground, and motor current tells you the force.',
+  ], q: ['Double the gear ratio. What happens to reflected inertia?', ['4 times as much', 'Twice as much', 'Half as much'], 'It goes with the square of the ratio.'] },
+  { id: 'ro2', t: 'robotics', s: [
+    'Smooth motors come from a change of viewpoint.',
+    'A brushless motor makes the most torque per amp when the stator’s field sits 90° ahead of the rotor’s. But the rotor is spinning, so the target never holds still.',
+    { c: 'three phase currents\n  → Clarke → two axes, fixed\n  → Park   → two axes, spinning with rotor', x: 'In the rotor’s own frame, those sine waves become two steady numbers.' },
+    'i_q makes torque, i_d only makes field. Hold i_d at zero, control i_q with a plain PI loop, transform back. That’s field-oriented control.',
+  ], q: ['Why transform into the rotor’s frame?', ['AC currents become steady values', 'It needs fewer wires', 'It removes the magnets'], 'Constant targets are easy for a simple controller.'] },
+  { id: 'ro3', t: 'robotics', s: [
+    'Three terms: now, the past, the near future.',
+    { c: 'u = Kp·e + Ki·∫e dt + Kd·de/dt', x: 'e is the error between where you are and where you want to be.' },
+    'P pushes in proportion to error. Alone against gravity, it droops, since zero error means zero push. I adds up what’s left until the droop is gone. D sees the error closing and brakes.',
+    'Two classic traps. If the motor is maxed out, I keeps growing and overshoots, so clamp it. And D amplifies sensor noise, so filter it.',
+  ], q: ['An arm settles slightly below its target. Which term fixes it?', ['Integral', 'Derivative', 'More proportional'], 'More P shrinks the droop. Only I removes it.'] },
+  { id: 'ro4', t: 'robotics', s: [
+    'Two bad sensors can beat one good one.',
+    'A gyro is smooth but drifts. An accelerometer doesn’t drift but shakes with every bump. A Kalman filter weighs them by how much it trusts each.',
+    { c: 'K = P / (P + R)\nx = x + K · (measured − x)\nP = (1 − K) · P', x: 'P is how unsure the prediction is, R is how noisy the sensor is.' },
+    'Noisy sensor: K goes to 0 and it leans on the prediction. Shaky prediction: K goes to 1 and it trusts the sensor. Apollo flew to the Moon on this.',
+  ], q: ['The sensor gets much noisier. What happens to K?', ['It drops', 'It rises', 'It stays the same'], 'Larger R means less weight on the measurement.'] },
+
+  // ---------- Machining
+  { id: 'ma1', t: 'machining', s: [
+    'Going slower can kill your end mill.',
+    { c: 'feed = rpm × flutes × chip load\n     = 10,000 × 3 × 0.05 mm\n     = 1,500 mm/min', x: 'Chip load is how much each tooth bites off per pass.' },
+    'An edge isn’t perfectly sharp. It has a radius of several microns. If the bite is thinner than that, it rubs instead of cutting.',
+    'Rubbing makes heat, and in stainless it hardens the surface for the next tooth. A healthy chip carries heat away with it. If you slow the feed, slow the spindle too.',
+  ], q: ['Why is too small a chip load bad?', ['The tool rubs and heats up', 'Chips clog the spindle', 'The part cools too fast'], 'The edge needs enough bite to actually shear metal.'] },
+  { id: 'ma2', t: 'machining', s: [
+    'Six contact points. Perfect position, every time.',
+    'A rigid object can move in six ways: three slides and three rotations. Block each exactly once and it has one place to sit.',
+    'Three balls resting in three V-grooves gives six contacts. Lift it off, put it back, and it returns to within a micron.',
+    'Add a seventh contact and the parts fight: something bends, and where it lands depends on how you tightened it. That’s why four-legged tables wobble and three-legged ones don’t.',
+  ], q: ['How many contacts exactly constrain a rigid body?', ['6', '4', '8'], 'One per degree of freedom.'] },
+  { id: 'ma3', t: 'machining', s: [
+    'Your micrometer is also a thermometer.',
+    { c: 'ΔL = α · L · ΔT\nsteel:     100 mm, 5 °C → 5.9 µm\naluminum:  100 mm, 5 °C → 11.6 µm', x: 'A part warm from cutting is bigger than the part you’ll ship.' },
+    'Length is defined at 20 °C by international standard. A drawing’s dimensions mean “at 20 °C.”',
+    'So precision shops control the air, soak parts for hours before measuring, and warm up the spindle before the first cut. Holding a gauge block in your hand is enough to ruin a reading.',
+  ], q: ['At what temperature are dimensions defined?', ['20 °C', '0 °C', '25 °C'], 'It’s ISO 1, the first ISO standard.'] },
+  { id: 'ma4', t: 'machining', s: [
+    'Tolerances add up. How they add is the question.',
+    'Stack five parts, each ±0.1 mm. In the worst case, every one is off the same way.',
+    { c: 'worst case:  5 × 0.1 = ±0.50 mm\nstatistical: √5 × 0.1 = ±0.22 mm', x: 'If errors are independent and centered, they partly cancel, and you add them as squares.' },
+    'Use worst case when failure is dangerous or you make ten. Use statistical when you make thousands. Better still, dimension from one datum so the stack is shorter.',
+  ], q: ['When is worst-case stacking the right call?', ['Safety-critical or tiny batches', 'High-volume parts', 'Never'], 'Statistics need many independent parts to work.'] },
+
+  // ---------- Propulsion
+  { id: 'pr1', t: 'propulsion', s: [
+    'Why rockets are almost all fuel.',
+    { c: 'Δv = Isp · g₀ · ln(m_full / m_empty)', x: 'Change in speed depends on exhaust speed and the log of the mass ratio.' },
+    { c: 'Isp 350 s, 10:1 ratio → 7,900 m/s\nreaching orbit needs ≈ 9,400 m/s', x: 'At 90% propellant, one stage still falls short. You’d need over 15:1.' },
+    'The log is brutal: fuel to carry fuel. Staging beats it by dropping dead weight and starting a fresh ratio partway up.',
+  ], q: ['Why does staging help?', ['It sheds empty mass mid-flight', 'It raises exhaust speed', 'It cuts gravity'], 'Each stage gets its own mass ratio.'] },
+  { id: 'pr2', t: 'propulsion', s: [
+    'Squeeze gas to speed it up. Until you don’t.',
+    'Below the speed of sound, a narrowing pipe accelerates gas. Above it, the rule flips and the pipe has to widen.',
+    { c: 'dA/A = (M² − 1) · dv/v', x: 'M is Mach number. At M = 1 the sign changes, so the throat is where flow goes sonic.' },
+    'That’s why rocket nozzles pinch and then flare. The bell should end when the gas matches outside pressure. Air thins as you climb, so vacuum engines get enormous bells.',
+  ], q: ['How do you speed up supersonic gas?', ['Widen the channel', 'Narrow the channel', 'Cool it'], 'Its density drops faster than its speed rises, so it needs more area.'] },
+  { id: 'pr3', t: 'propulsion', s: [
+    'The flame is hotter than the engine’s melting point.',
+    { c: 'chamber gas   ≈ 3,500 K\ncopper melts at 1,358 K', x: 'Many big engines line the chamber with copper alloy anyway.' },
+    'Copper conducts heat so well that it passes through before the wall can melt. On the other side, cold fuel rushes through channels thinner than a pencil.',
+    'The fuel arrives at the injector warmed up, so the heat isn’t wasted. This is regenerative cooling. Many engines also spray extra fuel along the wall as a cooler film.',
+  ], q: ['What cools a regeneratively cooled chamber?', ['The engine’s own propellant', 'Outside air', 'A separate water tank'], 'The heat goes back into the engine with the fuel.'] },
+  { id: 'pr4', t: 'propulsion', s: [
+    'The same burn is worth more when you’re moving fast.',
+    { c: 'ΔE = v·Δv + ½Δv²', x: 'Energy gained per kilogram from a burn of Δv, starting at speed v.' },
+    { c: 'Δv = 1 km/s\nat  3 km/s →  3.5 MJ/kg\nat 10 km/s → 10.5 MJ/kg', x: 'Same fuel, three times the energy.' },
+    'It isn’t free energy: fast propellant already carries kinetic energy, and you leave it behind slower. So spacecraft burn at the lowest point of an orbit, where they’re fastest. That’s the Oberth effect.',
+  ], q: ['Where should you burn to escape a planet?', ['At the lowest point of the orbit', 'At the highest point', 'It makes no difference'], 'That’s where you’re moving fastest.'] },
 ];
 
 // Starting points for the Wikipedia posts. After these, the feed follows what you like.
 const SEEDS = {
-  brain: ['Phineas Gage','Synesthesia','Phantom limb','Sleep paralysis','Circadian rhythm','Vagus nerve','Cerebellum','Prosopagnosia','Santiago Ramón y Cajal','Glymphatic system','Myelin'],
-  mind: ['Stanford prison experiment','Cognitive dissonance','Placebo','Milgram experiment','Attachment theory','Dunning–Kruger effect','Flow (psychology)','Pareidolia','Stroop effect','Hedonic treadmill'],
-  food: ['Fermentation','Umami','Maillard reaction','Scurvy','Sourdough','Capsaicin','Gut microbiota','Saffron','Vitamin D','Olive oil','Honey','Cocoa bean','Miracle fruit','Kimchi','Chocolate'],
-  code: ['Ada Lovelace','Grace Hopper','Apollo Guidance Computer','Alan Turing','Difference engine','ENIAC','Margaret Hamilton (software engineer)','Conway\'s Game of Life','Software bug','Turing machine','Jacquard machine','Enigma machine','Xerox Alto','Dennis Ritchie'],
-  physics: ['Double-slit experiment','Superconductivity','Cherenkov radiation','Foucault pendulum','Aurora','Large Hadron Collider','Richard Feynman','Ball lightning','Absolute zero','Triboluminescence','Aerogel','Leidenfrost effect','Marie Curie'],
-  spanish: ['Día de Muertos','Frida Kahlo','Gabriel García Márquez','Alhambra','Chichen Itza','Tenochtitlan','Flamenco','Miguel de Cervantes','Mole (sauce)','Lucha libre','Sagrada Família','Oaxaca City','Machu Picchu'],
-  money: ['Tulip mania','Dutch East India Company','Hyperinflation in the Weimar Republic','Rai stones','South Sea Company','Gold standard','Warren Buffett','Black Monday (1987)','Cowrie','Charles Ponzi','Medici Bank'],
-  history: ['Antikythera mechanism','Library of Alexandria','Göbekli Tepe','Terracotta Army','Rosetta Stone','Pompeii','Silk Road','Mansa Musa','Ernest Shackleton','Viking ship','Roman concrete','Hagia Sophia','Genghis Khan','Dancing plague of 1518','Harriet Tubman','Angkor Wat'],
-  nature: ['Octopus','Tardigrade','Mycorrhiza','Mantis shrimp','Axolotl','Blue whale','Bioluminescence','Giant sequoia','Slime mold','Platypus','Bowerbird','Pando (tree)','Immortal jellyfish','Honey badger','Peregrine falcon','Coral reef','Venus flytrap','Greenland shark'],
-  space: ['Europa (moon)','Voyager 1','Neutron star','Olympus Mons','Pillars of Creation','James Webb Space Telescope','Saturn','Black hole','Titan (moon)','Apollo 13','Enceladus','Betelgeuse','Andromeda Galaxy','Halley\'s Comet','Great Red Spot','Magnetar'],
+  physics: ['Double pendulum','Superconductivity','Bose–Einstein condensate','Cherenkov radiation','Turbulence','Superfluid helium-4','Tokamak','Neutron star','Magnetohydrodynamics','Cosmic microwave background','Soliton','Triple point','Super-Kamiokande','Kerr metric','Quark–gluon plasma'],
+  quantum: ['Scanning tunneling microscope','Quantum dot','Josephson effect','SQUID','Ion trap','Quantum Hall effect','Stern–Gerlach experiment','Hong–Ou–Mandel effect','Nitrogen-vacancy center','Dilution refrigerator','Casimir effect','Atomic clock','Superconducting quantum computing','Double-slit experiment'],
+  optics: ['Holography','Adaptive optics','Optical tweezers','Diffraction grating','Fabry–Pérot interferometer','Photonic crystal','Fresnel lens','Laser cooling','Schlieren photography','Electron microscope','Chirped pulse amplification','Metamaterial','Optical fiber','Extremely Large Telescope'],
+  electronics: ['Vacuum tube','Tesla coil','Phased array','Oscilloscope','Printed circuit board','Klystron','Magnetron','Operational amplifier','Cavity magnetron','Marx generator','Software-defined radio','Supercapacitor','Ball grid array','Crystal oscillator','Nixie tube'],
+  chips: ['Extreme ultraviolet lithography','Photolithography','Wafer (electronics)','FinFET','Czochralski method','Integrated circuit','Intel 4004','Field-programmable gate array','Chemical vapor deposition','Focused ion beam','Wire bonding','Microelectromechanical systems','Cleanroom','Point-contact transistor'],
+  robotics: ['Strain wave gearing','Stewart platform','Boston Dynamics','Brushless DC electric motor','Delta robot','Industrial robot','Reaction wheel','Rotary encoder','Ball screw','Shape-memory alloy','Perseverance (rover)','Canadarm2','Exoskeleton (human)','Lidar'],
+  machining: ['Electrical discharge machining','Gauge block','Coordinate-measuring machine','Lathe','Selective laser melting','Surface grinder','Single crystal','Turbine blade','Jig borer','Numerical control','Friction stir welding','Electron-beam welding','Damascus steel','Metallic glass'],
+  propulsion: ['Rocketdyne F-1','RS-25','Aerospike engine','Ion thruster','NERVA','Scramjet','SpaceX Raptor','Pratt & Whitney J58','Hall-effect thruster','Turbopump','RD-170','Saturn V','Rotating detonation engine','Afterburner','Solar sail'],
 };
 
 // Photo behind each lesson, from Wikipedia.
 const PHOTOS = {
-  b1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Oryctolagus_cuniculus_Rcdo.jpg/960px-Oryctolagus_cuniculus_Rcdo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  b2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Crotalus_cerastes_mesquite_springs_CA-2.jpg/960px-Crotalus_cerastes_mesquite_springs_CA-2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  b3: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Brown_Rat_%28Rattus_norvegicus%29.jpg/960px-Brown_Rat_%28Rattus_norvegicus%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  b4: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Human_eye_with_blood_vessels.jpg/960px-Human_eye_with_blood_vessels.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  b5: 'https://upload.wikimedia.org/wikipedia/commons/5/52/Mirror.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled',
-  m1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/SanDiegoCityCollegeLearningResource_-_bookshelf.jpg/960px-SanDiegoCityCollegeLearningResource_-_bookshelf.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  m2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Las_Vegas_slot_machines.jpg/960px-Las_Vegas_slot_machines.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  m3: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Male_gorilla_in_SF_zoo.jpg/960px-Male_gorilla_in_SF_zoo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  m4: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/World_Class_Traffic_Jam_2_%287454479488%29.jpg/960px-World_Class_Traffic_Jam_2_%287454479488%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  m5: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Hard_rain_on_a_roof.jpg/960px-Hard_rain_on_a_roof.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  f1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Latte_and_dark_coffee.jpg/960px-Latte_and_dark_coffee.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  f2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/%28Pasta%29_by_David_Adam_Kess_%28pic.2%29.jpg/960px-%28Pasta%29_by_David_Adam_Kess_%28pic.2%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  f3: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/P1030323.JPG/960px-P1030323.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  f4: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Man_lifting_a_heavy_barbell.jpg/960px-Man_lifting_a_heavy_barbell.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  f5: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/RedDot_Burger.jpg/960px-RedDot_Burger.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  c1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Box.agr.jpg/960px-Box.agr.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  c2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Fuji_Xerox_Document_Centre_505_and_Taiwan_Xerox_Walk-In_120D_at_ROC_National_Central_Library_20101211.jpg/960px-Fuji_Xerox_Document_Centre_505_and_Taiwan_Xerox_Walk-In_120D_at_ROC_National_Central_Library_20101211.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  c3: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Modern_Bouncers.jpg/960px-Modern_Bouncers.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  c4: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Yale_card_catalog.jpg/960px-Yale_card_catalog.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  c5: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/A321_final_assembly_%289351765668%29.jpg/960px-A321_final_assembly_%289351765668%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  p1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Disc_brake.jpg/960px-Disc_brake.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  p2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/The_station_pictured_from_the_SpaceX_Crew_Dragon_5.jpg/960px-The_station_pictured_from_the_SpaceX_Crew_Dragon_5.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  p3: 'https://upload.wikimedia.org/wikipedia/commons/5/50/Sauna_2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled',
-  p4: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Full_cycle_of_a_Sunset_on_the_high_plains_of_the_Mojave_Desert.jpg/960px-Full_cycle_of_a_Sunset_on_the_high_plains_of_the_Mojave_Desert.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  p5: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/ESO-VLT-Laser-phot-33a-07.jpg/960px-ESO-VLT-Laser-phot-33a-07.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  s1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Sobrevuelos_CDMX_HJ2A4913_%2825514321687%29_%28cropped%29.jpg/960px-Sobrevuelos_CDMX_HJ2A4913_%2825514321687%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  s2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Vista_a%C3%A9rea_de_Guanajuato.jpg/960px-Vista_a%C3%A9rea_de_Guanajuato.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  s3: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/001_Tacos_de_carnitas%2C_carne_asada_y_al_pastor.jpg/960px-001_Tacos_de_carnitas%2C_carne_asada_y_al_pastor.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  s4: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Evening_light_over_Barcelona.jpg/960px-Evening_light_over_Barcelona.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  s5: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Race_point_%28308191326%29.jpg/960px-Race_point_%28308191326%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  d1: 'https://thumb.wikimedia.org/wikipedia/en/thumb/9/93/Burj_Khalifa.jpg/960px-Burj_Khalifa.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  d2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Kiloware.JPG/960px-Kiloware.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  d3: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Canyon_River_Tree_%28165872763%29.jpeg/960px-Canyon_River_Tree_%28165872763%29.jpeg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  d4: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Obverse_of_the_series_2021_%241_Federal_Reserve_Note.jpg/960px-Obverse_of_the_series_2021_%241_Federal_Reserve_Note.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  d5: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Bernhardt_Hamlet2.jpg/960px-Bernhardt_Hamlet2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  h1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg/960px-Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  h2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Borsos_%26_Doctor_Semmelweis_Ign%C3%A1c_cropped.jpg/960px-Borsos_%26_Doctor_Semmelweis_Ign%C3%A1c_cropped.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  h3: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Triumph_of_Death_Brueghel.jpg/960px-Triumph_of_Death_Brueghel.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  h4: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Atlas_missile_test_launch.jpg/960px-Atlas_missile_test_launch.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
-  h5: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Metal_movable_type.jpg/960px-Metal_movable_type.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  ph1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Reflection_in_a_soap_bubble_edit.jpg/960px-Reflection_in_a_soap_bubble_edit.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  ph2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Messier_77_spiral_galaxy_by_HST.jpg/960px-Messier_77_spiral_galaxy_by_HST.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  ph3: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Steam_phase_eruption_of_Castle_Geyser.jpg/960px-Steam_phase_eruption_of_Castle_Geyser.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  ph4: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg/960px-Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  qu1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Porto_Covo_Outubro_2014-3.jpg/960px-Porto_Covo_Outubro_2014-3.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  qu2: 'https://upload.wikimedia.org/wikipedia/commons/e/ec/Atomic_resolution_Au100.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled',
+  qu3: 'https://upload.wikimedia.org/wikipedia/commons/7/7e/Laser.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled',
+  qu4: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Boomerang_nebula.jpg/960px-Boomerang_nebula.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  op1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Photographic_lenses_front_view.jpg/960px-Photographic_lenses_front_view.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  op2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Scientists_are_working_in_the_lab.9.jpg/960px-Scientists_are_working_in_the_lab.9.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  op3: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Guiding_the_Milky_Way_%28potw2222a%29.jpg/960px-Guiding_the_Milky_Way_%28potw2222a%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  op4: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/VirgoDetectorAerialView.jpg/960px-VirgoDetectorAerialView.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  el1: 'https://upload.wikimedia.org/wikipedia/commons/f/f8/Lichtbogen_3000_Volt.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled',
+  el2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Smt_closeup.jpg/960px-Smt_closeup.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  el3: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/SEG_DVD_430_-_Printed_circuit_board-4276.jpg/960px-SEG_DVD_430_-_Printed_circuit_board-4276.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  el4: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Philips_N4422_without_background.png/960px-Philips_N4422_without_background.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  ch1: 'https://upload.wikimedia.org/wikipedia/commons/3/36/Extreme_ultraviolet_lithography_tool.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled',
+  ch2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/AMD_heatsink_and_fan.jpg/960px-AMD_heatsink_and_fan.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  ch3: 'https://upload.wikimedia.org/wikipedia/commons/f/ff/ICC_2008_Poland_Silicon_Wafer_1_edit.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled',
+  ch4: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/EPROM_Microchip_SuperMacro.jpg/960px-EPROM_Microchip_SuperMacro.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  ro1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/BAUMA_2004_ZF_Differentialgetriebe.jpg/960px-BAUMA_2004_ZF_Differentialgetriebe.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  ro2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/2-coil_10-blade_DC_brushless_motor.jpg/960px-2-coil_10-blade_DC_brushless_motor.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  ro3: 'https://upload.wikimedia.org/wikipedia/commons/8/8a/Automation_of_foundry_with_robot.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled',
+  ro4: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Apollo_14_Lunar_Module_%28LM%29_on_the_moon.jpg/960px-Apollo_14_Lunar_Module_%28LM%29_on_the_moon.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  ma1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Sharp_3_Axis_Vertical_Mill_Full_View.jpg/960px-Sharp_3_Axis_Vertical_Mill_Full_View.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  ma2: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Dreher_an_einer_Drehbank.jpg/960px-Dreher_an_einer_Drehbank.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  ma3: 'https://upload.wikimedia.org/wikipedia/commons/5/54/SteelMill_interior.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled',
+  ma4: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/CNC_machine.jpg/960px-CNC_machine.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  pr1: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Apollo_11_Launch_-_GPN-2000-000630.jpg/960px-Apollo_11_Launch_-_GPN-2000-000630.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  pr2: 'https://upload.wikimedia.org/wikipedia/commons/4/44/SpaceX_Testing_Merlin_1D_Engine_In_Texas.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled',
+  pr3: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Shuttle_Main_Engine_Test_Firing.jpg/960px-Shuttle_Main_Engine_Test_Firing.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  pr4: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Juno_spacecraft_model_1.png/960px-Juno_spacecraft_model_1.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
 };

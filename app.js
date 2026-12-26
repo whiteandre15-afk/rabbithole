@@ -7,6 +7,7 @@ const REVIEW_DAYS = [1, 3, 7, 21, 60]; // gap after each right answer in a row
 const blank = { n: 0, weight: {}, off: [], cards: {}, seen: [], likes: [], saved: [], day: '', today: 0, todayLessons: [] };
 let state = { ...blank };
 try { state = { ...blank, ...JSON.parse(localStorage.getItem('rabbithole') || '{}') }; } catch {}
+state.off = state.off.filter(t => TOPICS[t]); // topics that no longer exist
 const save = () => { try { localStorage.setItem('rabbithole', JSON.stringify(state)); } catch {} };
 function rollDay() {
   const d = new Date().toDateString();
@@ -166,10 +167,7 @@ function drawLesson(p, { lesson }) {
   lesson.s.forEach((s, i) => {
     ticks.append(el('i', i ? '' : 'on'));
     const d = el('div', i ? 'slide' : 'slide first');
-    if (s.blind) {
-      const b = el('div', 'blind'); b.append(el('span', '', '+'), el('i'));
-      d.append(el('p', 'say', 'Close your left eye and stare at the cross. Bring the phone slowly toward your face.'), b, el('p', 'say', 'Around 8 inches away, the dot disappears.'));
-    } else if (s.c) d.append(el('pre', '', s.c), el('p', 'say', s.x));
+    if (s.c) d.append(el('pre', '', s.c), el('p', 'say', s.x));
     else d.append(el('p', i ? 'say' : 'hook', s));
     slides.append(d);
   });
@@ -199,17 +197,23 @@ function drawArticle(p, it) {
   p.append(about);
 }
 function drawVideo(p, it) {
-  backdrop(p, thumbOf(it), 'blur');
-  const stage = el('div', 'stage'), poster = el('img'); poster.alt = it.title; poster.src = thumbOf(it);
+  const stage = el('div', 'stage'), poster = el('img'); poster.alt = ''; poster.src = thumbOf(it);
   poster.onerror = () => poster.remove();
   stage.append(poster); p.append(stage, el('h2', 'title', it.title));
+  p.addEventListener('click', e => { // tap the video to pause or play
+    if (p !== playing || !playerReady || e.target.closest('button')) return;
+    const on = player.getPlayerState() === YT.PlayerState.PLAYING;
+    on ? player.pauseVideo() : player.playVideo();
+    p.classList.toggle('paused', on);
+  });
 }
 
 // ---------- Video player
 // One YouTube player for the whole feed. It moves to whichever video is on screen,
 // because iPhone only lets a player keep its sound on if you turned it on in that same player.
 const frame = $('#player');
-let player = null, playerReady = false, soundOn = false, playing = null, reveal = 0;
+// The iPhone app allows sound from the start. Safari needs a tap first.
+let player = null, playerReady = false, soundOn = !!window.nativeApp, playing = null, reveal = 0;
 function loadPlayer() {
   if (window.YT || !navigator.onLine) return;
   const s = el('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => s.remove(); document.head.append(s);
@@ -220,7 +224,7 @@ function makePlayer() {
   player = new YT.Player('yt', {
     ...(playing && { videoId: playing.item.id }),
     host: 'https://www.youtube-nocookie.com', width: '100%', height: '100%',
-    playerVars: { autoplay: 1, mute: 1, playsinline: 1, controls: 0, rel: 0, iv_load_policy: 3, fs: 0, origin: location.origin },
+    playerVars: { autoplay: 1, mute: window.nativeApp ? 0 : 1, playsinline: 1, controls: 0, rel: 0, iv_load_policy: 3, fs: 0, origin: location.origin },
     events: {
       onReady: () => {
         playerReady = true;
@@ -228,20 +232,23 @@ function makePlayer() {
         else if (current) cue(current);
       },
       onStateChange: e => {
-        if (e.data === YT.PlayerState.PLAYING && playing) frame.classList.add('live');
+        if (e.data === YT.PlayerState.PLAYING && playing) {
+          player.unloadModule?.('captions'); // most Shorts already have words on screen
+          live(playing);
+        }
         if (e.data === YT.PlayerState.ENDED) { player.seekTo(0); player.playVideo(); } // loop, so no suggestions appear
       },
       onError: e => {
         // 100, 101 and 150 mean gone or blocked. Anything else is a glitch that watchStart retries.
         if (!playing || ![100, 101, 150].includes(e.data)) return;
         frame.hidden = true; state.seen.push('v:' + playing.item.id); save();
-        $('.stage', playing).replaceChildren(el('p', 'gone', 'This video isn’t available anymore. Swipe for the next one.'));
+        playing.classList.remove('live'); $('.stage', playing).replaceChildren(el('p', 'gone', 'This video isn’t available anymore. Swipe for the next one.'));
       },
     },
   });
 }
 function cue(p) {
-  clearTimeout(reveal); frame.classList.remove('live');
+  clearTimeout(reveal); $('.live', feed)?.classList.remove('live', 'paused', 'direct');
   if (p.item.kind !== 'video') { playing = null; frame.hidden = true; if (playerReady) player.stopVideo(); return; }
   playing = p; loadPlayer();
   if (!playerReady) { place(); frame.hidden = false; if (player) watchStart(p, 1); return; }
@@ -258,18 +265,16 @@ function watchStart(p, tries) {
     player.playVideo?.();
     reveal = setTimeout(() => {
       if (started()) return;
-      if (tries) return frame.classList.add('live'); // still blocked: show YouTube's own play button
-      playerReady = false; soundOn = false; // a new player has to start muted
-      document.querySelectorAll('.sound').forEach(b => b.setAttribute('aria-pressed', false));
+      if (tries) { live(p); p.classList.add('direct'); return; } // still blocked: let taps reach YouTube's own play button
+      playerReady = false; soundOn = !!window.nativeApp; // in Safari a new player has to start muted
+      document.querySelectorAll('.sound').forEach(b => b.setAttribute('aria-pressed', soundOn));
       makePlayer(); watchStart(p, 1);
     }, 3500);
   }, 1500);
 }
-function place() {
-  if (!playing) return;
-  const s = $('.stage', playing);
-  Object.assign(frame.style, { top: playing.offsetTop + s.offsetTop + 'px', left: s.offsetLeft + 'px', width: s.offsetWidth + 'px', height: s.offsetHeight + 'px' });
-}
+// The player sits behind the posts. The one on screen turns see-through once its video is running.
+function live(p) { p.classList.add('live'); }
+function place() { if (playing) frame.style.top = playing.offsetTop + 'px'; }
 function setSound(on) {
   soundOn = on;
   document.querySelectorAll('.sound').forEach(b => b.setAttribute('aria-pressed', on));
@@ -376,8 +381,9 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.da
 
 function drawSaved() {
   const page = $('#saved'); page.replaceChildren(el('h1', '', 'Saved'));
-  if (!state.saved.length) page.append(el('p', 'quiet', 'Tap the bookmark on a post to keep it here.'));
+  if (!state.saved.some(s => TOPICS[s.t])) page.append(el('p', 'quiet', 'Tap the bookmark on a post to keep it here.'));
   state.saved.forEach(s => {
+    if (!TOPICS[s.t]) return;
     const lesson = s.kind === 'lesson' && LESSONS.find(l => l.id === s.id);
     if (s.kind === 'lesson' && !lesson) return;
     const r = el('button', 'row'), d = el('span');
@@ -397,7 +403,7 @@ function drawSaved() {
 function drawYou() {
   rollDay();
   const page = $('#you'); page.replaceChildren(el('h1', '', 'You'));
-  const cards = Object.values(state.cards);
+  const cards = LESSONS.map(l => state.cards[l.id]).filter(Boolean);
   const stat = (label, n) => { const r = el('div', 'row'); r.append(el('span', '', label), el('strong', '', n)); page.append(r); };
   stat('Posts today', state.today);
   stat('Lessons read', `${cards.length} of ${LESSONS.length}`);
